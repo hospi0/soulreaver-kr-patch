@@ -8,7 +8,7 @@ r"""배포 묶음 — dist/<NAME>/ : 트랙 3·5 xdelta + xdelta.exe + readme.tx
 import hashlib, os, shutil, subprocess, sys, zipfile
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 
-VER = 'v0.9'
+VER = 'v0.91'
 XDELTA = r'C:\claude\utils\xdelta.exe'
 SRCD = r'C:\claude\roms\dc\Legacy of Kain - Soul Reaver (USA)'                                   # 원본(읽기만)
 OUTD = os.path.join(ROOT, 'work', 'out')                               # discbuild.py 결과

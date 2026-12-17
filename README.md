@@ -1,6 +1,6 @@
 # 레거시 오브 케인: 소울 리버 (드림캐스트 북미판) 한글 패치
 
-Legacy of Kain: Soul Reaver (USA) 드림캐스트판의 시험 단계(v0.9) 한글 패치입니다. 배포 묶음(xdelta)은 릴리즈에 있습니다.
+Legacy of Kain: Soul Reaver (USA) 드림캐스트판의 한글 패치(v0.91)입니다. 배포 묶음(xdelta)은 릴리즈에 있습니다.
 
 - 적용 대상: Legacy of Kain - Soul Reaver (USA) 의 트랙 3·트랙 5 (트랙 1·2·4·cue 는 원본 그대로)
 

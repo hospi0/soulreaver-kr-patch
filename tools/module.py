@@ -22,7 +22,8 @@ ENTRY_LITS = [0x8C077630]
 ORIG = dict(WIDTH=0x8C077100, ENTRY=0x8C076C20, FLUSH=0x8C0775C0)
 NVOICE = 479
 PAGE0 = 1426            # TEXTURES.VQ 한글 첫 장
-SUB_Y = 186             # 자막 마지막 줄 y(글꼴 좌표, 화면 아래쪽 — 실기로 조정)
+SUB_Y = 219             # 한 줄 자막 y(글꼴 좌표 ×2 = 화면) — 12-17 하스피 «아래 빈 공간으로»: 아래 검은 띠 210~240(화면 420~480) 가운데. 예전 186(마지막 줄)
+SUB_UP = 7              # 줄이 늘 때 첫 줄을 올리는 양: 첫 줄 = SUB_Y − (줄수−1)·7 → 두 줄 212·225(글자 높이 12)
 LINE_H = 13
 KCELL_U, KCELL_V = 20, 12      # 칸 간격(표 단위) = 텍셀 25×24
 KGLYPH_W, KGLYPH_H = 16, 12    # 그림(표 단위) = 텍셀 20×23
@@ -253,9 +254,30 @@ kw_flush:
   sts.l pr,@-r15
   bsr sub_update
   nop
+  ; 12-17: 레터박스 검은 띠 = 불투명 사각형 z 100000, 글자 z 리터럴 0x8C126740 = 50000 → 띠 안 자막이 가려짐.
+  ;        음성 자막 중에만 z 를 150000 으로 올려 비우고 되돌린다.
+  mov.l #V_act,r1
+  mov.l @r1,r0
+  tst r0,r0
+  bf kwf_sub
   lds.l @r15+,pr
   mov.l #0x8C0775C0,r0
   jmp @r0
+  nop
+kwf_sub:
+  mov.l #0x8C126740,r1
+  mov.l @r1,r0
+  mov.l r0,@-r15
+  mov.l #0x48127C00,r0      ; 150000.0
+  mov.l r0,@r1
+  mov.l #0x8C0775C0,r0
+  jsr @r0
+  nop
+  mov.l @r15+,r0
+  mov.l #0x8C126740,r1
+  mov.l r0,@r1
+  lds.l @r15+,pr
+  rts
   nop
 
 sub_update:
@@ -353,10 +375,10 @@ su_show:
   mov #0,r0
   mov.b r0,@r1
   mov.l @(8,r12),r9         ; 줄 수
-  mov.l #SUB_Y_ADJ,r10      ; y = SUB_Y − (줄수−1)·13
+  mov.l #SUB_Y_ADJ,r10      ; 첫 줄 y = SUB_Y − (줄수−1)·SUB_UP (띠 가운데)
   mov r9,r0
   add #-1,r0
-  mov #13,r1
+  mov #SUB_UP_N,r1
   mul.l r1,r0
   sts macl,r0
   sub r0,r10
@@ -428,7 +450,7 @@ T_idx:
 
 def assemble(base):
     src = ASM.replace('FLUSH_LIST', '\n'.join('.long 0x%08X' % a for a in FLUSH_LITS))
-    src = src.replace('#SUB_Y_ADJ', '#%d' % SUB_Y)
+    src = src.replace('#SUB_Y_ADJ', '#%d' % SUB_Y).replace('#SUB_UP_N', '#%d' % SUB_UP)
     for k, v in (('KCELL_U', KCELL_U), ('KCELL_V', KCELL_V), ('KGLYPH_W', KGLYPH_W), ('KGLYPH_H', KGLYPH_H), ('KADV', KADV)):
         src = src.replace('#' + k + ',', '#%d,' % v)
     off = 0
